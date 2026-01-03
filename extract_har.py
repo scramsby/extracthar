@@ -3,6 +3,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 import logging
 from typing import Dict, List
+import re
 
 try:
     from haralyzer import HarParser
@@ -56,6 +57,10 @@ def get_image_filename(url: str, mime_type: str) -> str:
     
     clean_base = clean_filename(Path(base_name).stem)
     ext = get_image_extension(mime_type)
+    
+    # Check if stem matches pattern: ^\d+-[\da-fA-F]+$
+    if re.match(r'^\d+-[\da-fA-F]+$', clean_base):
+        clean_base = clean_base.split('-', 1)[0]  # Trim everything after first hyphen
     
     if not ext:
         return f"{clean_base}.bin"
