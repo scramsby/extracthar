@@ -237,7 +237,10 @@ def test_process_har_file_non_image(tmp_path: Path, caplog: LogCaptureFixture) -
                     "pageref": "page_1",
                     "request": {"url": "https://example.com/text.txt"},
                     "response": {
-                        "content": {"mimeType": "text/plain", "text": "data"},
+                        "content": {
+                            "mimeType": "text/plain",
+                            "text": "data",
+                        },
                     },
                 }
             ],
