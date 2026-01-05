@@ -1,6 +1,8 @@
 import json
 import base64
 import pytest
+from pathlib import Path
+from _pytest.logging import LogCaptureFixture
 from extract_har import (
     clean_filename,
     get_image_extension,
@@ -21,7 +23,7 @@ from extract_har import (
         ("  leading and trailing spaces   ", "__leading_and_trailing_spaces___"),
     ],
 )
-def test_clean_filename(input_str, expected):
+def test_clean_filename(input_str: str, expected: str) -> None:
     assert clean_filename(input_str) == expected
 
 
@@ -40,7 +42,7 @@ def test_clean_filename(input_str, expected):
         ("application/octet-stream", ""),
     ],
 )
-def test_get_image_extension(mime_type, expected_ext):
+def test_get_image_extension(mime_type: str, expected_ext: str) -> None:
     assert get_image_extension(mime_type) == expected_ext
 
 
@@ -54,11 +56,11 @@ def test_get_image_extension(mime_type, expected_ext):
         ("https://example.com/0a-1234abcd.png", "image/png", "0a-1234abcd.png"),
     ],
 )
-def test_get_image_filename(url, mime_type, expected_name):
+def test_get_image_filename(url: str, mime_type: str, expected_name: str) -> None:
     assert get_image_filename(url, mime_type) == expected_name
 
 
-def test_save_image_data_valid_content(tmp_path):
+def test_save_image_data_valid_content(tmp_path: Path) -> None:
     save_dir = tmp_path / "test"
     url = "https://example.com/test.jpg"
     mime_type = "image/jpeg"
@@ -72,7 +74,7 @@ def test_save_image_data_valid_content(tmp_path):
         assert f.read() == b"test data"
 
 
-def test_save_image_data_bytes_content(tmp_path):
+def test_save_image_data_bytes_content(tmp_path: Path) -> None:
     save_dir = tmp_path / "test"
     url = "https://example.com/test.png"
     mime_type = "image/png"
@@ -86,7 +88,7 @@ def test_save_image_data_bytes_content(tmp_path):
         assert f.read() == b"binary data"
 
 
-def test_save_image_data_empty_content(tmp_path):
+def test_save_image_data_empty_content(tmp_path: Path) -> None:
     save_dir = tmp_path / "test"
     url = "https://example.com/empty.jpg"
     mime_type = "image/jpeg"
@@ -96,7 +98,9 @@ def test_save_image_data_empty_content(tmp_path):
     assert result is False
 
 
-def test_save_image_data_invalid_base64(tmp_path, caplog):
+def test_save_image_data_invalid_base64(
+    tmp_path: Path, caplog: LogCaptureFixture
+) -> None:
     save_dir = tmp_path / "test"
     url = "https://example.com/invalid.jpg"
     mime_type = "image/jpeg"
@@ -107,7 +111,7 @@ def test_save_image_data_invalid_base64(tmp_path, caplog):
     assert "Failed to decode base64" in caplog.text
 
 
-def test_save_image_data_file_collision(tmp_path):
+def test_save_image_data_file_collision(tmp_path: Path) -> None:
     save_dir = tmp_path / "test"
     save_dir.mkdir(parents=True, exist_ok=True)
 
@@ -123,7 +127,7 @@ def test_save_image_data_file_collision(tmp_path):
     assert (save_dir / "image_1.jpg").exists()
 
 
-def test_process_har_file(tmp_path):
+def test_process_har_file(tmp_path: Path) -> None:
     # Create sample HAR content with image data
     har_content = {
         "log": {
@@ -212,7 +216,7 @@ def test_process_har_file(tmp_path):
         assert f.read() == b"logo data"
 
 
-def test_process_har_file_non_image(tmp_path, caplog):
+def test_process_har_file_non_image(tmp_path: Path, caplog: LogCaptureFixture) -> None:
     # HAR file with no images
     har_content = {
         "log": {
