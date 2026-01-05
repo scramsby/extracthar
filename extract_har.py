@@ -8,63 +8,66 @@ import re
 try:
     from haralyzer import HarParser
 except ImportError:
-    raise ImportError("haralyzer module is required. Install with: pip install haralyzer")
+    raise ImportError(
+        "haralyzer module is required. Install with: pip install haralyzer"
+    )
 
 # Configure root logger (set level via command-line args in real apps)
 logging.basicConfig(
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    level=logging.DEBUG
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s", level=logging.DEBUG
 )
 logger = logging.getLogger(__name__)
 
 
 def clean_filename(base_name: str) -> str:
     """Clean filename by removing invalid characters and normalizing whitespace."""
-    safe_chars = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
+    safe_chars = set(
+        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-"
+    )
     cleaned = []
     for char in base_name:
         if char in safe_chars:
             cleaned.append(char)
         else:
-            cleaned.append('_')
-    return ''.join(cleaned).strip()
+            cleaned.append("_")
+    return "".join(cleaned).strip()
 
 
 def get_image_extension(mime_type: str) -> str:
     """Get file extension from MIME type."""
     mime_ext_map: Dict[str, str] = {
-        'image/jpeg': '.jpg',
-        'image/jpg': '.jpg',
-        'image/png': '.png',
-        'image/gif': '.gif',
-        'image/webp': '.webp',
-        'image/svg+xml': '.svg',
-        'image/bmp': '.bmp',
-        'image/apng': '.apng',
-        'image/avif': '.avif'
+        "image/jpeg": ".jpg",
+        "image/jpg": ".jpg",
+        "image/png": ".png",
+        "image/gif": ".gif",
+        "image/webp": ".webp",
+        "image/svg+xml": ".svg",
+        "image/bmp": ".bmp",
+        "image/apng": ".apng",
+        "image/avif": ".avif",
     }
-    
+
     for mime_prefix, ext in mime_ext_map.items():
         if mime_type.startswith(mime_prefix):
             return ext
-    return ''
+    return ""
 
 
 def get_image_filename(url: str, mime_type: str) -> str:
     """Generate safe filename from URL and MIME type."""
     parsed = urlparse(url)
-    base_name = Path(parsed.path).name or 'image'
-    
+    base_name = Path(parsed.path).name or "image"
+
     clean_base = clean_filename(Path(base_name).stem)
     ext = get_image_extension(mime_type)
-    
+
     # Check if stem matches pattern: ^\d+-[\da-fA-F]+$
-    if re.match(r'^\d+-[\da-fA-F]+$', clean_base):
-        clean_base = clean_base.split('-', 1)[0]  # Trim everything after first hyphen
-    
+    if re.match(r"^\d+-[\da-fA-F]+$", clean_base):
+        clean_base = clean_base.split("-", 1)[0]  # Trim everything after first hyphen
+
     if not ext:
         return f"{clean_base}.bin"
-    
+
     return f"{clean_base}{ext}"
 
 
@@ -95,7 +98,7 @@ def save_image_data(save_dir: Path, url: str, mime_type: str, content) -> bool:
             counter += 1
 
         full_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(full_path, 'wb') as f:
+        with open(full_path, "wb") as f:
             f.write(data)
 
         logger.debug(f"Saved image {filename} for {url}")
@@ -127,7 +130,7 @@ def process_har_file(har_path: Path) -> None:
 
                 mime_type = response.mimeType.lower()
 
-                if not mime_type.startswith('image/'):
+                if not mime_type.startswith("image/"):
                     logger.debug(
                         f"Skipping non-image MIME type: {mime_type} for {request.url}"
                     )
@@ -158,15 +161,15 @@ def main(paths: List[str]) -> None:
     """Process all provided paths (files or directories)."""
     for path_str in paths:
         p = Path(path_str)
-        
+
         if not p.exists():
             logger.warning(f"Path does not exist - {path_str}")
             continue
-        
+
         # Process directory
         if p.is_dir():
-            har_files = list(p.glob('*.har'))
-            
+            har_files = list(p.glob("*.har"))
+
             if not har_files:
                 logger.info(f"No .har files found in directory: {path_str}")
             else:
@@ -174,18 +177,22 @@ def main(paths: List[str]) -> None:
                     process_har_file(har_file)
 
         # Process single file
-        elif p.suffix == '.har':
+        elif p.suffix == ".har":
             process_har_file(p)
 
         else:
             logger.debug(f"Skipping non-HAR file: {path_str}")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     import argparse
-    parser = argparse.ArgumentParser(description='Extract images from HAR files')
-    parser.add_argument('paths', nargs='+', 
-                        help='Paths to HAR files or directories containing .har files')
+
+    parser = argparse.ArgumentParser(description="Extract images from HAR files")
+    parser.add_argument(
+        "paths",
+        nargs="+",
+        help="Paths to HAR files or directories containing .har files",
+    )
     args = parser.parse_args()
 
     main(args.paths)
